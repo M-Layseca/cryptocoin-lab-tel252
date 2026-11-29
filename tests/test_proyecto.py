@@ -167,35 +167,47 @@ class TestMerkleYBlockchain(unittest.TestCase):
 class TestAPIFastAPI(unittest.TestCase):
     def test_flujo_endpoints_vulnerable_y_parcheado(self) -> None:
         try:
-            from fastapi.testclient import TestClient
-            from app import app
+            from fastapi import HTTPException
+            from app import (
+                CambiarModoRequest,
+                PagoAliceRequest,
+                RoboEveRequest,
+                cambiar_modo,
+                obtener_prueba_merkle,
+                paso1_pago_alice,
+                paso2_crackear_llave,
+                paso3_robar_fondos,
+            )
         except ImportError:
-            self.skipTest("fastapi o httpx no disponibles en este intérprete")
-
-        client = TestClient(app)
+            self.skipTest("fastapi no disponible en este intérprete")
 
         # 1. Modo vulnerable: 2 pagos -> colisión -> crack -> robo
-        r = client.post("/api/modo", json={"modo_vulnerable": True})
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(client.post("/api/paso1/pago-alice", json={"monto": 10}).status_code, 200)
-        self.assertEqual(client.post("/api/paso1/pago-alice", json={"monto": 15}).status_code, 200)
+        r = cambiar_modo(CambiarModoRequest(modo_vulnerable=True))
+        self.assertTrue(r["ok"])
+        self.assertTrue(paso1_pago_alice(PagoAliceRequest(monto=10))["ok"])
+        self.assertTrue(paso1_pago_alice(PagoAliceRequest(monto=15))["ok"])
 
-        crack = client.post("/api/paso2/crackear-llave")
-        self.assertEqual(crack.status_code, 200)
-        self.assertIn("tiempo_ms", crack.json()["criptoanalisis"])
+        crack = paso2_crackear_llave()
+        self.assertTrue(crack["ok"])
+        self.assertIn("tiempo_ms", crack["criptoanalisis"])
 
-        robo = client.post("/api/paso3/robar-fondos", json={"monto": 75})
-        self.assertEqual(robo.status_code, 200)
-        st = robo.json()["estado"]
+        robo = paso3_robar_fondos(RoboEveRequest(monto=75))
+        self.assertTrue(robo["ok"])
+        st = robo["estado"]
         self.assertTrue(st["auditoria"]["cadena_valida"])
 
-        # 2. Modo parcheado (RFC 6979): 2 pagos -> sin colisión -> crack rechazado (400)
-        r = client.post("/api/modo", json={"modo_vulnerable": False})
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(client.post("/api/paso1/pago-alice", json={"monto": 10}).status_code, 200)
-        self.assertEqual(client.post("/api/paso1/pago-alice", json={"monto": 15}).status_code, 200)
-        crack_safe = client.post("/api/paso2/crackear-llave")
-        self.assertEqual(crack_safe.status_code, 400)
+        # Verificar prueba Merkle SPV de la transacción de robo (Bloque #4, Tx #1)
+        spv = obtener_prueba_merkle(4, 1)
+        self.assertTrue(spv["valida_contra_cabecera"])
+
+        # 2. Modo parcheado (RFC 6979): 2 pagos -> sin colisión -> crack rechazado (HTTP 400)
+        r = cambiar_modo(CambiarModoRequest(modo_vulnerable=False))
+        self.assertTrue(r["ok"])
+        self.assertTrue(paso1_pago_alice(PagoAliceRequest(monto=10))["ok"])
+        self.assertTrue(paso1_pago_alice(PagoAliceRequest(monto=15))["ok"])
+        with self.assertRaises(HTTPException) as ctx:
+            paso2_crackear_llave()
+        self.assertEqual(ctx.exception.status_code, 400)
 
 
 if __name__ == "__main__":
