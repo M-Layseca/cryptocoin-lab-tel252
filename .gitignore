@@ -1,0 +1,13 @@
+# Entorno virtual y caché de Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Archivos temporales de compilación LaTeX (se regeneran con Ctrl+S)
+informe_latex/*.aux
+informe_latex/*.log
+informe_latex/*.out
+informe_latex/*.toc
+informe_latex/*.fls
+informe_latex/*.fdb_latexmk
+informe_latex/*.synctex.gz

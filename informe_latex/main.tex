@@ -1,0 +1,412 @@
+% ==============================================================================
+% Informe Proyecto TEL252 - Criptografía y Seguridad de la Información (USM)
+% Compilación local rápida (< 2 s) en VS Code (MiKTeX + LaTeX Workshop).
+% Formato según rúbrica TEL252:
+%   - Fuente Arial/Helvetica, tamaño 12 pt
+%   - Interlineado 1,15
+%   - Texto justificado
+%   - Máximo 7 páginas (cuerpo + referencias) + Anexo de retroalimentación
+%   - Citas y referencias en estilo APA 7
+% ==============================================================================
+\documentclass[12pt,letterpaper]{article}
+
+% --- Codificación, idioma y tipografía (Helvetica/Arial 12pt) ---
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% --- Márgenes e interlineado 1,15 ---
+\usepackage[letterpaper,top=1.35cm,bottom=1.4cm,left=1.7cm,right=1.7cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+
+% --- Matemática, tablas, gráficos, ubicación exacta [H] y citas APA ---
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[nobottomtitles]{titlesec}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage[round,semicolon]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% --- Estilo limpio y compacto ---
+\definecolor{usmblue}{HTML}{0284C7}
+\definecolor{usmdark}{HTML}{0F172A}
+\definecolor{todo}{HTML}{B91C1C}
+
+\titleformat{\section}
+  {\normalfont\fontsize{13}{15}\bfseries\color{usmdark}}
+  {\thesection.}{0.5em}{}[\vspace{-4pt}\color{usmblue}\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{14}\bfseries\color{usmdark}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\setlist[itemize]{noitemsep, topsep=1pt, leftmargin=1.35em}
+\setlist[enumerate]{noitemsep, topsep=1pt, leftmargin=1.45em}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\bibhang}{1.27cm}
+\setlength{\bibsep}{2pt}
+
+% --- Encabezado y pie de página ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{gray}TEL252 --- Criptografía y Seguridad de la Información}
+\fancyhead[R]{\footnotesize\color{gray}ECDSA Nonce $k$ y RFC 6979 en Blockchain}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ==============================================================================
+% DATOS DEL EQUIPO (edita solo lo marcado en rojo cuando corresponda)
+% ==============================================================================
+\newcommand{\NombreEquipo}{CryptoCoin Lab}
+\newcommand{\Integrantes}{Martín Layseca, Joaquín Torres, Diego Villanueva, Bianca León}
+\newcommand{\EnlaceVideo}{\textcolor{todo}{[Insertar URL del video demostrativo publicado (5 min)]}}
+\newcommand{\GrupoParEvaluado}{\textcolor{todo}{}}
+\newcommand{\GrupoParEvaluador}{\textcolor{todo}{}}
+
+\begin{document}
+
+% ==============================================================================
+% PÁGINA 1: PORTADA + ÍNDICE DE CONTENIDOS, TABLAS Y FIGURAS
+% ==============================================================================
+\begin{titlepage}
+  \centering
+  {\Large\bfseries UNIVERSIDAD TÉCNICA FEDERICO SANTA MARÍA\par}
+  \vspace{2pt}
+  {\normalsize Departamento de Electrónica --- Ingeniería Civil Telemática\par}
+  \vspace{6pt}
+  {\color{usmblue}\rule{\textwidth}{1.6pt}}
+
+  \vspace{16pt}
+  {\bfseries\color{usmblue} TEL252 $\cdot$ CRIPTOGRAFÍA Y SEGURIDAD DE LA INFORMACIÓN\par}
+  \vspace{8pt}
+  {\fontsize{17}{21}\selectfont\bfseries\color{usmdark}
+    Criptoanálisis de ECDSA por Reutilización de Nonce $k$ y Mitigación Determinista RFC 6979 en Blockchain\par}
+  \vspace{8pt}
+  {\normalsize\color{usmdark} CryptoCoin Lab: cómo reutilizar el nonce $k$ en ECDSA (SECP256K1) permite robar una llave privada y cómo lo soluciona RFC 6979\par}
+
+  \vspace{14pt}
+  \begin{flushleft}
+    \fbox{%
+      \parbox{0.97\textwidth}{%
+        \vspace{4pt}
+        \textbf{Nombre del Equipo:} \NombreEquipo \\[3pt]
+        \textbf{Integrantes:} \Integrantes \\[3pt]
+        \textbf{Temática:} Blockchains y Seguridad de Firmas Digitales \\[3pt]
+        \textbf{Docente:} Berioska Contreras Vargas \\[3pt]
+        \textbf{Video Demostrativo (PoC 5 min):} \EnlaceVideo
+        \vspace{4pt}
+      }%
+    }
+  \end{flushleft}
+
+  \vspace{14pt}
+  \begin{flushleft}
+    {\footnotesize
+      \setcounter{tocdepth}{1}
+      \renewcommand{\contentsname}{\normalsize\bfseries\color{usmdark} Índice de Contenidos}
+      \begin{multicols}{2}
+        \tableofcontents
+      \end{multicols}
+      \vspace{-2pt}
+      {\color{usmblue}\rule{\textwidth}{0.6pt}}\vspace{4pt}
+      \textbf{Índice de Tablas:} Tabla~\ref{tab:casos} (Casos de prueba), Tabla~\ref{tab:modos} (Modos de nonce ECDSA), Tabla~\ref{tab:contraste} (Robo vs. \textit{tampering}), Tabla~\ref{tab:escalabilidad} (PoW y Merkle SPV), Tabla~A1 (Retroalimentación entre pares).\\[2pt]
+      \textbf{Índice de Figuras:} Figura~\ref{fig:modos} (Modos ECDSA), Figura~\ref{fig:pow}--\ref{fig:merkle} (PoW y Merkle SPV), Figura~\ref{fig:poc_comp} (Capturas CP-02 y CP-04), Figura~\ref{fig:poc_robo} (Captura CP-03).
+    }
+  \end{flushleft}
+
+  \vfill
+  {\color{gray}\rule{\textwidth}{0.6pt}}\vspace{4pt}
+  {\small Santiago, Chile --- Noviembre de 2026}
+\end{titlepage}
+\setcounter{page}{2}
+
+% ==============================================================================
+% PÁGINA 2: INTRODUCCIÓN Y MARCO TEÓRICO
+% ==============================================================================
+\section{Introducción}
+
+Las criptomonedas basadas en cadenas de bloques, como Bitcoin y Ethereum, resguardan la propiedad de los fondos mediante firmas elípticas ECDSA sobre la curva SECP256K1 \citep{nakamoto2008bitcoin,certicom2010sec2}. Desde una perspectiva teórica, recuperar una llave privada de 256 bits por fuerza bruta o mediante el algoritmo Rho de Pollard exige del orden de $O(2^{128})$ operaciones, lo que resulta computacionalmente inviable con tecnología clásica \citep{paar2010understanding}.
+
+Sin embargo, la seguridad práctica de ECDSA depende críticamente de que cada firma use un número efímero o \textit{nonce} ($k$) secreto, único e impredecible. Si una billetera presenta un generador de números pseudoaleatorios (RNG) defectuoso y reutiliza el mismo $k$ en dos transacciones distintas, la protección del logaritmo discreto colapsa por completo, tal como ocurrió en incidentes reales de Sony PlayStation~3 (2010) y billeteras Bitcoin de Android (2013) \citep{breitner2019biased}.
+
+\subsection{Problema, Hipótesis y Objetivos}
+
+\textbf{Problema:} Analizar cómo la reutilización del nonce $k$ en firmas ECDSA sobre SECP256K1 compromete la llave privada usando solo información pública de la blockchain, y verificar la eficacia de su mitigación determinista mediante RFC~6979.
+
+\textbf{Hipótesis:} Si una billetera reutiliza el mismo nonce $k$ en dos transacciones distintas, un atacante pasivo que solo observa las firmas públicas $(r, s)$ puede detectar la repetición de $r$, despejar algebraicamente $k$ y obtener $K_{\text{priv}}$ en tiempo polinomial para robar todos los fondos \textit{sin alterar la integridad de la cadena}. Asimismo, generar nonces deterministas únicos mediante RFC~6979 elimina el vector de ataque sin depender de entropía externa y con un sobrecosto mínimo.
+
+\textbf{Objetivos:}
+\begin{itemize}
+  \item Implementar una blockchain educativa original en Python con ECDSA (SECP256K1), SHA-256, Árboles de Merkle con pruebas SPV y consenso Proof of Work (PoW).
+  \item Demostrar el flujo \textit{Vulnerable $\rightarrow$ Atacar $\rightarrow$ Parchear} y contrastar el robo por reutilización de $k$ frente a la alteración directa de bloques.
+  \item Implementar RFC~6979 (HMAC-SHA256) y cuantificar empíricamente tasas de colisión, compromiso, validez criptográfica y costo computacional.
+\end{itemize}
+
+\section{Marco Teórico}
+
+\subsection{ECDSA sobre SECP256K1 y Esquema Hash-then-Sign}
+La curva SECP256K1 está definida sobre el campo primo $\mathbb{F}_p$ por $y^2 \equiv x^3 + 7 \pmod{p}$, con un punto generador $G$ de orden primo $n$ de 256 bits \citep{certicom2010sec2}. Una billetera elige una llave privada $d \in [1, n-1]$ y deriva la pública como $Q = d \cdot G$; invertir esta operación es el Problema del Logaritmo Discreto en Curvas Elípticas (ECDLP) \citep{paar2010understanding}. Bajo \textit{Hash-then-Sign} \citep{nist2023fips186}, se calcula $z = \text{SHA-256}(m)$, se toma $k \in [1, n-1]$, se computa $(x_1, y_1) = k \cdot G$ y se codifica $(r, s)$ en ASN.1 DER:
+\begin{equation}
+  r \equiv x_1 \pmod{n}, \qquad s \equiv k^{-1}(z + r \cdot d) \pmod{n}
+  \label{eq:ecdsa}
+\end{equation}
+
+\subsection{Criptoanálisis por Reutilización de Nonce $k$ y Estado del Arte}
+Como advierten \citet{ferguson2010cryptography}, reutilizar el nonce efímero en dos mensajes distintos ($z_1 \neq z_2$) produce el mismo punto $k \cdot G$ y repite la coordenada pública $r$ ($r_1 = r_2 = r$). Restando las ecuaciones de firma módulo $n$ se elimina $d$ y se despejan $k$ y $d$ directamente:
+\begin{equation}
+  k \equiv (z_1 - z_2)(s_1 - s_2)^{-1} \pmod{n} \;\Longrightarrow\; d \equiv (s_1 k - z_1) r^{-1} \pmod{n}
+  \label{eq:ataque}
+\end{equation}
+\citet{breitner2019biased} auditaron blockchains reales de Bitcoin y Ethereum e identificaron cientos de llaves privadas comprometidas por reutilización y sesgo de nonces, confirmando la vigencia práctica del problema.
+
+\subsection{Mitigación RFC 6979, SHA-256, Árboles de Merkle y Proof of Work}
+\citet{pornin2013rfc6979} especificó \textbf{RFC~6979} (§3.2), que deriva $k$ mediante un generador determinista HMAC-DRBG (HMAC-SHA256) a partir de $d$ y $h_1 = \text{SHA-256}(m)$: un mismo mensaje produce la misma firma sin fuga ($z_1 = z_2$), mientras que cualquier diferencia en la transacción produce un $k$ y un $r$ únicos. Como soporte de cadena, SHA-256 \citep{nist2015fips180} provee direcciones (160 bits), encadenamiento y efecto avalancha ($\approx 50\%$ de bits); los Árboles de Merkle resumen bloques en un \texttt{merkle\_root} con pruebas SPV en $O(\log_2 n)$ hashes, y Proof of Work exige hallar un nonce de bloque cuyo hash inicie con $d$ ceros hexadecimales ($16^d$ intentos esperados) \citep{nakamoto2008bitcoin}.
+
+% ==============================================================================
+% METODOLOGÍA Y CASOS DE PRUEBA
+% ==============================================================================
+\section{Metodología Experimental}
+
+El experimento se desarrolló sobre una arquitectura modular propia en Python~3.11: \texttt{wallet.py} (aritmética SECP256K1, RFC~6979 y criptoanálisis), \texttt{merkle\_tree.py} (Árbol de Merkle y SPV), \texttt{blockchain.py} (PoW, saldos y auditoría), \texttt{app.py} (API FastAPI + interfaz web) y \texttt{experimentos.py}. Se ejecutó en cuatro fases:
+\begin{enumerate}
+  \item \textbf{Entorno blockchain:} Firmas ECDSA en DER verificadas externamente contra OpenSSL (\texttt{cryptography}), derivación de direcciones SHA-256, control de doble gasto, Árboles de Merkle y PoW.
+  \item \textbf{Escenario vulnerable y ataque:} Tres actores ---Alice (100~CC, $k$ fijo), Bob (comercio) y Eve (atacante pasiva)---. Alice envía dos pagos legítimos (10 y 15~CC); Eve detecta $r_1 = r_2$, resuelve~\eqref{eq:ataque} y drena los 75~CC restantes.
+  \item \textbf{Mitigación RFC~6979 y benchmark:} $N = 50$ ensayos pareados (100 firmas/modo) comparando \texttt{k\_fijo}, \texttt{rfc6979} y \texttt{csprng} (OpenSSL), más 100 transacciones consecutivas sin colisión.
+  \item \textbf{Contraste de integridad y escalabilidad:} Alteración directa (\textit{tampering}) de un bloque minado para medir avalancha SHA-256, más medición de PoW ($d \in \{1, 2, 3, 4\}$) y Merkle SPV ($n \in [2, 256]$).
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c@{}}
+    \toprule
+    \textbf{ID} & \textbf{Caso de Prueba} & \textbf{Escenario / Entrada} & \textbf{Criterio de Aprobación} & \textbf{Est.} \\
+    \midrule
+    CP-01 & Control con 1 firma & 1 pago Alice $\to$ Bob (10~CC) en \texttt{k\_fijo} & Firma válida; 2 incógnitas ($k, d$), ataque bloqueado & OK \\
+    CP-02 & Ataque por $k$ repetido & 2 pagos (10 y 15~CC) en \texttt{k\_fijo} ($N=50$) & $r_1 = r_2$ y recuperación exacta de $K_{\text{priv}}$ & OK \\
+    CP-03 & Robo sin romper cadena & Eve firma 75~CC con $K_{\text{priv}}$ recuperada & Saldos 0/25/75~CC; cadena íntegra y SPV válida & OK \\
+    CP-04 & Mitigación RFC~6979 & 2 pagos + 100 txs consecutivas en \texttt{rfc6979} & $r_1 \neq r_2$; 0 colisiones; ataque rechazado (HTTP~400) & OK \\
+    CP-05 & Contraste \textit{tampering} & Alterar monto en Bloque \#2 ($10 \to 11$~CC) & Avalancha SHA-256 ($\approx 50\%$) y rechazo de auditoría & OK \\
+    CP-06 & Control de doble gasto & Alice intenta enviar 80~CC teniendo 75~CC & Transacción rechazada antes de entrar a mempool & OK \\
+    CP-07 & Merkle SPV y PoW & $n \in [2, 256]$ txs (SPV) y PoW $d \in \{1, 2, 3, 4\}$ & SPV $O(\log_2 n)$ válida; PoW escala como $16^d$ & OK \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Diseño y estado de verificación de los casos de prueba en CryptoCoin Lab.}
+  \label{tab:casos}
+\end{table}
+
+La Tabla~\ref{tab:casos} resume la matriz de siete casos de prueba ejecutados tanto en la interfaz web como en la suite automatizada (\texttt{tests/test\_proyecto.py}). Cada caso aísla un requisito verificable de la hipótesis ---desde el control negativo con una sola ecuación (CP-01) hasta la mitigación determinista (CP-04) y el contraste de integridad (CP-05)--- registrando indicadores objetivos de validez, colisión, latencia (ms), distancia de Hamming (\%) y ahorro de ancho de banda SPV (\%).
+
+% ==============================================================================
+% RESULTADOS EMPÍRICOS
+% ==============================================================================
+\section{Resultados Empíricos}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Modo de Nonce} & \textbf{Validez} & \textbf{Colisión $r$} & \textbf{$K_{\text{priv}}$ Recup.} & \textbf{Firma (ms)} & \textbf{DE (ms)} & \textbf{Ataque (ms)} \\
+    \midrule
+    Vulnerable (\texttt{k\_fijo}) & 100,0\% & 100,0\% (50/50) & 100,0\% (50/50) & 14,25 & 2,50 & 2,14 (mín. 1,09) \\
+    Parcheado (\texttt{rfc6979})  & 100,0\% &   0,0\% (0/50)  &   0,0\% (0/50)  & 14,39 & 2,71 & Inviable \\
+    Estándar (\texttt{csprng})    & 100,0\% &   0,0\% (0/50)  &   0,0\% (0/50)  &  1,66 & 1,20 & Inviable \\
+    \bottomrule
+  \end{tabular}
+  \caption{Comparativa empírica de modos de nonce en ECDSA-SECP256K1 ($N = 50$ ensayos, 100 firmas/modo).}
+  \label{tab:modos}
+\end{table}
+
+La Tabla~\ref{tab:modos} evidencia que las firmas de los tres modos superaron en un 100\% la verificación estándar de OpenSSL, probando que una firma vulnerable es sintácticamente válida. En \texttt{k\_fijo}, la reutilización de $k$ produjo 100\% de colisiones en $r$ (50/50) y permitió recuperar $K_{\text{priv}}$ exacta en \textbf{2,14~ms} promedio (mínimo 1,09~ms). Por el contrario, \texttt{rfc6979} registró \textbf{0\%} de colisiones y \textbf{0\%} de compromiso (además de 100 valores únicos de $r$ en 100 transacciones consecutivas y determinismo exacto ante mensajes repetidos).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figuras/fig1_comparativa_modos.png}
+  \caption{(A) Tasa de colisión de $r$ y recuperación de $K_{\text{priv}}$ por modo; (B) tiempo promedio por firma ECDSA.}
+  \label{fig:modos}
+\end{figure}
+
+La Figura~\ref{fig:modos} ilustra el contraste visual de ambos resultados: en el panel~(A) el compromiso cae abruptamente de 100\% a 0\% al pasar de \texttt{k\_fijo} a \texttt{rfc6979}, mientras que en el panel~(B) el costo adicional de HMAC-SHA256 sobre la misma aritmética Python resulta prácticamente imperceptible (+0,14~ms, equivalente a +0,95\%).
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l c r c >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Escenario} & \textbf{Válida} & \textbf{Errores} & \textbf{SPV} & \textbf{Evidencia Empírica} \\
+    \midrule
+    Robo con $K_{\text{priv}}$ recuperada & \textbf{SÍ} & 0 & Válida & Saldos: Alice 0~CC, Bob 25~CC, Eve 75~CC. Bloque \#4 íntegro. \\
+    Alteración directa ($10 \to 11$~CC)   & \textbf{NO} & 4 & Inválida & Avalancha SHA-256: 42,6\% (\texttt{tx\_hash}), 45,3\% (\texttt{merkle\_root}), 51,6\% (\texttt{hash\_bloque}). \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Contraste de integridad (CP-03 vs. CP-05): robo con llave recuperada frente a alteración directa.}
+  \label{tab:contraste}
+\end{table}
+
+La Tabla~\ref{tab:contraste} compara el robo mediante $K_{\text{priv}}$ recuperada frente a la manipulación directa de una transacción minada. Mientras el robo mantiene la cadena 100\% válida (0 errores y prueba SPV positiva), alterar un solo dato en el Bloque \#2 desencadena el efecto avalancha de SHA-256 (42,6\%--51,6\% de bits modificados) y provoca cuatro errores simultáneos: firma inválida, \texttt{merkle\_root} alterado, PoW inválido y enlace roto con el Bloque \#3.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}crrr c rrr@{}}
+    \toprule
+    \textbf{Dif. $d$} & \textbf{Teórico $16^d$} & \textbf{Intentos} & \textbf{Tiempo (ms)} & \textbf{Merkle $n$} & \textbf{Pasos SPV} & \textbf{Tamaño (B)} & \textbf{Ahorro} \\
+    \midrule
+    1 &     16 &      11,0 &     0,10 &   8 & 3 &  96 & 62,50\% \\
+    2 &    256 &     314,2 &     9,26 &  32 & 5 & 160 & 84,38\% \\
+    3 &  4.096 &   3.045,4 &    55,28 & 128 & 7 & 224 & 94,53\% \\
+    4 & 65.536 & 122.151,3 & 2.038,51 & 256 & 8 & 256 & 96,88\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Escalabilidad empírica de Proof of Work ($d \in \{1, 2, 3, 4\}$) y pruebas Merkle SPV (CP-07).}
+  \label{tab:escalabilidad}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.52\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig2_pow_dificultad.png}
+    \caption{Intentos y tiempo de minado PoW.}
+    \label{fig:pow}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.44\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig3_merkle_spv.png}
+    \caption{Merkle SPV $O(\log_2 n)$ vs. $O(n)$.}
+    \label{fig:merkle}
+  \end{subfigure}
+  \caption{Comportamiento asintótico observado en Proof of Work y verificación ligera Merkle SPV.}
+\end{figure}
+
+La Tabla~\ref{tab:escalabilidad} junto con las Figuras~\ref{fig:pow} y~\ref{fig:merkle} verifican las primitivas de consenso e integridad: el esfuerzo empírico de PoW sigue de cerca la curva exponencial teórica $16^d$ (55,28~ms en $d=3$ y 2.038,51~ms en $d=4$), mientras que las pruebas Merkle SPV crecen exactamente en $\lceil \log_2 n \rceil$ hashes (256~B frente a 8.192~B para $n=256$, ahorrando \textbf{96,88\%} de tráfico).
+
+% ==============================================================================
+% ANÁLISIS CRÍTICO, PRUEBA DE CONCEPTO (CAPTURAS) Y CONCLUSIONES
+% ==============================================================================
+\section{Análisis Crítico y Prueba de Concepto (PoC)}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/captura_cp02_ataque.png}
+    \caption{CP-02: Colisión de $r$ y extracción de $K_{\text{priv}}$ (1,32~ms).}
+    \label{fig:cap_cp02}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/captura_cp04_parcheado.png}
+    \caption{CP-04: Modo Parcheado RFC~6979 ($r_1 \neq r_2$, seguro).}
+    \label{fig:cap_cp04}
+  \end{subfigure}
+  \caption{Prueba de Concepto en CryptoCoin Lab: escenario vulnerable (CP-02) frente a mitigación RFC~6979 (CP-04).}
+  \label{fig:poc_comp}
+\end{figure}
+
+La Figura~\ref{fig:poc_comp} contrasta ambos modos en la interfaz web: en la Figura~\ref{fig:cap_cp02} (\textit{Modo Vulnerable}, CP-02), tras dos pagos de Alice la consola de Eve marca en rojo la coordenada repetida $r = \texttt{43fa4d624...62fd86}$ ($z_1 \neq z_2$), despeja $k$ y $K_{\text{priv}}$ en \textbf{1,32~ms} y valida la dirección derivada; en cambio, en la Figura~\ref{fig:cap_cp04} (\textit{Modo Parcheado RFC~6979}, CP-04), ambas firmas exhiben coordenadas $r$ distintas en verde ($r_1 \neq r_2$) y el ataque queda bloqueado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figuras/captura_cp03_robo_integro.png}
+  \caption{Evidencia visual de CP-03: saldos tras el robo (Alice 0~CC, Bob 25~CC, Eve 75~CC) y blockchain 100\% íntegra (5 bloques).}
+  \label{fig:poc_robo}
+\end{figure}
+
+La Figura~\ref{fig:poc_robo} demuestra la consecuencia final de CP-03: tras firmar la transferencia de 75~CC con la llave privada recuperada, Alice queda en 0~CC y Eve recibe los 75~CC, mientras el panel inferior confirma \textbf{``Cadena 100\% Íntegra (5 bloques)''}, validando que el robo no corrompe el libro contable.
+
+\subsection{Análisis Crítico}
+Los hallazgos muestran una brecha crítica entre seguridad teórica e implementación: aunque ECDLP sobre SECP256K1 exige $O(2^{128})$ operaciones, reutilizar un único nonce reduce la extracción de $K_{\text{priv}}$ a $\approx 2$~ms. Además, a diferencia del \textit{tampering} directo ---bloqueado de inmediato por SHA-256, Merkle y PoW---, el robo vía nonce repetido es invisible para la red porque la transacción maliciosa porta una firma legítima. Frente a ello, RFC~6979 ofrece una solución estructural al eliminar la dependencia del RNG externo con menos de 1\% de sobrecosto en Python puro (y microsegundos en bibliotecas C nativas como \texttt{libsecp256k1}, análogo al 1,66~ms de \texttt{csprng}/OpenSSL). Como limitación, RFC~6979 no mitiga ataques físicos de canal lateral ni el algoritmo cuántico de Shor sobre SECP256K1, donde se requerirían esquemas post-cuánticos (p.~ej., ML-DSA).
+
+\section{Conclusiones}
+
+Los siete casos de prueba, las métricas empíricas y la Prueba de Concepto validan completamente la hipótesis: reutilizar el nonce $k$ en ECDSA (SECP256K1) permite a un atacante pasivo recuperar la llave privada en milisegundos desde firmas públicas y sustraer todos los fondos sin comprometer la integridad de SHA-256, los Árboles de Merkle ni el Proof of Work. A su vez, derivar nonces deterministas con RFC~6979 (HMAC-SHA256) erradica el ataque (0\% de colisiones y 100\% de compatibilidad OpenSSL) con sobrecosto marginal, demostrando que la seguridad real en criptomonedas requiere implementaciones deterministas resistentes a fallas de entropía.
+
+% ==============================================================================
+% REFERENCIAS APA 7 Y ANEXO DE RETROALIMENTACIÓN
+% ==============================================================================
+\renewcommand{\refname}{Referencias}
+{\footnotesize
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Referencias}
+
+\bibitem[Breitner y Heninger(2019)]{breitner2019biased}
+Breitner, J., \& Heninger, N. (2019). Biased nonce sense: Lattice attacks against weak ECDSA signatures in cryptocurrencies. En I. Goldberg \& T. Moore (Eds.), \textit{Financial Cryptography and Data Security (FC 2019)} (Lecture Notes in Computer Science, Vol. 11598, pp. 3--20). Springer. \url{https://doi.org/10.1007/978-3-030-32101-7_1}
+
+\bibitem[Certicom Research(2010)]{certicom2010sec2}
+Certicom Research. (2010). \textit{SEC 2: Recommended elliptic curve domain parameters} (Versión 2.0). Standards for Efficient Cryptography Group (SECG). \url{https://www.secg.org/sec2-v2.pdf}
+
+\bibitem[Ferguson et al.(2010)]{ferguson2010cryptography}
+Ferguson, N., Schneier, B., \& Kohno, T. (2010). \textit{Cryptography engineering: Design principles and practical applications}. John Wiley \& Sons.
+
+\bibitem[Nakamoto(2008)]{nakamoto2008bitcoin}
+Nakamoto, S. (2008). \textit{Bitcoin: A peer-to-peer electronic cash system}. \url{https://bitcoin.org/bitcoin.pdf}
+
+\bibitem[NIST(2015)]{nist2015fips180}
+National Institute of Standards and Technology [NIST]. (2015). \textit{Secure Hash Standard (SHS)} (FIPS PUB 180-4). U.S. Department of Commerce. \url{https://doi.org/10.6028/NIST.FIPS.180-4}
+
+\bibitem[NIST(2023)]{nist2023fips186}
+National Institute of Standards and Technology [NIST]. (2023). \textit{Digital Signature Standard (DSS)} (FIPS PUB 186-5). U.S. Department of Commerce. \url{https://doi.org/10.6028/NIST.FIPS.186-5}
+
+\bibitem[Paar y Pelzl(2010)]{paar2010understanding}
+Paar, C., \& Pelzl, J. (2010). \textit{Understanding cryptography: A textbook for students and practitioners}. Springer. \url{https://doi.org/10.1007/978-3-642-04101-3}
+
+\bibitem[Pornin(2013)]{pornin2013rfc6979}
+Pornin, T. (2013). \textit{Deterministic usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA)} (RFC 6979). Internet Engineering Task Force (IETF). \url{https://doi.org/10.17487/RFC6979}
+
+\end{thebibliography}
+}
+
+\section*{Anexo: Retroalimentación entre Pares}
+\addcontentsline{toc}{section}{Anexo: Retroalimentación entre Pares}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\thetable}{A1}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}p{3.0cm} p{4.0cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Tipo} & \textbf{Grupos Participantes} & \textbf{Observaciones y Acciones de Mejora} \\
+    \midrule
+    \textbf{Retroalimentación Otorgada} &
+      \textbf{Otorgada por:} \NombreEquipo \newline
+      \textbf{Recibida por:} \GrupoParEvaluado &
+      \textcolor{todo}{} \\
+    \midrule
+    \textbf{Retroalimentación Recibida} &
+      \textbf{Otorgada por:} \GrupoParEvaluador \newline
+      \textbf{Recibida por:} \NombreEquipo &
+      \textcolor{todo}{} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Registro de retroalimentación otorgada y recibida entre grupos de pares (Requerimiento 10).}
+  \label{tab:feedback}
+\end{table}
+
+En cumplimiento del Requerimiento~10 de TEL252, la Tabla~\ref{tab:feedback} documenta la retroalimentación entregada y recibida durante la revisión entre pares, indicando explícitamente el grupo emisor y el grupo receptor.
+
+\end{document}
