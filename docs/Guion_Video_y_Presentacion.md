@@ -35,8 +35,6 @@
 
 ## Parte 2: Guion del Video Demostrativo (5:00 minutos exactos)
 
-> **Consejos de grabación:** Grabar a 1080p con OBS Studio o Clipchamp, zoom al 110% en el navegador (`http://127.0.0.1:8000`) para que se lean bien los hashes, audio claro sin ruido de fondo, y subirlo a YouTube (No listado/Público) o plataforma indicada en Aula para cumplir **"Presenta y publica video demostrativo [10 pts]"**.
-
 | Tiempo | Escena en Pantalla | Acciones en la Demo | Guion / Narración |
 | :--- | :--- | :--- | :--- |
 | **0:00 – 0:40** | Vista inicial de **CryptoCoin Lab** en **Modo Vulnerable (`k` fijo)** | Mostrar los 3 actores: Alice (100 CC, `⚠ RNG Roto`), Bob (0 CC) y Eve (0 CC). Señalar el bloque Génesis y Bloque #1 (Coinbase de 100 CC a Alice). | *"Este es CryptoCoin Lab, nuestra blockchain educativa en Python sobre SECP256K1 con SHA-256, Árboles de Merkle y Proof of Work. Alice tiene 100 CC iniciales, pero su billetera está en Modo Vulnerable con RNG defectuoso que reutiliza el mismo nonce k. Eve es una atacante pasiva: solo observa la red pública."* |
