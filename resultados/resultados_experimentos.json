@@ -9,13 +9,13 @@
         "tasa_colision_r_pct": 100.0,
         "llaves_recuperadas": 50,
         "tasa_recuperacion_clave_pct": 100.0,
-        "firma_tiempo_promedio_ms": 14.2525,
-        "firma_tiempo_mediana_ms": 13.9501,
-        "firma_tiempo_desv_ms": 2.5032,
-        "ataque_tiempo_promedio_ms": 2.1373,
-        "ataque_tiempo_mediana_ms": 1.9082,
-        "ataque_tiempo_min_ms": 1.0918,
-        "ataque_tiempo_max_ms": 4.877
+        "firma_tiempo_promedio_ms": 6.6789,
+        "firma_tiempo_mediana_ms": 6.5196,
+        "firma_tiempo_desv_ms": 0.6756,
+        "ataque_tiempo_promedio_ms": 0.8423,
+        "ataque_tiempo_mediana_ms": 0.8153,
+        "ataque_tiempo_min_ms": 0.7707,
+        "ataque_tiempo_max_ms": 1.2653
       },
       "rfc6979": {
         "ensayos": 50,
@@ -25,9 +25,9 @@
         "tasa_colision_r_pct": 0.0,
         "llaves_recuperadas": 0,
         "tasa_recuperacion_clave_pct": 0.0,
-        "firma_tiempo_promedio_ms": 14.3885,
-        "firma_tiempo_mediana_ms": 13.929,
-        "firma_tiempo_desv_ms": 2.7138,
+        "firma_tiempo_promedio_ms": 6.6881,
+        "firma_tiempo_mediana_ms": 6.5203,
+        "firma_tiempo_desv_ms": 0.5285,
         "ataque_tiempo_promedio_ms": null,
         "ataque_tiempo_mediana_ms": null,
         "ataque_tiempo_min_ms": null,
@@ -41,9 +41,9 @@
         "tasa_colision_r_pct": 0.0,
         "llaves_recuperadas": 0,
         "tasa_recuperacion_clave_pct": 0.0,
-        "firma_tiempo_promedio_ms": 1.6617,
-        "firma_tiempo_mediana_ms": 1.1667,
-        "firma_tiempo_desv_ms": 1.2023,
+        "firma_tiempo_promedio_ms": 0.437,
+        "firma_tiempo_mediana_ms": 0.3961,
+        "firma_tiempo_desv_ms": 0.111,
         "ataque_tiempo_promedio_ms": null,
         "ataque_tiempo_mediana_ms": null,
         "ataque_tiempo_min_ms": null,
@@ -60,7 +60,7 @@
   "experimento_2": {
     "robo_por_nonce_reutilizado": {
       "tx_robo_aceptada_por_red": true,
-      "tiempo_recuperacion_ms": 5.0957,
+      "tiempo_recuperacion_ms": 0.8376,
       "saldos_finales": {
         "Alice": 0.0,
         "Bob": 25.0,
@@ -80,9 +80,9 @@
         "[Bloque #2] Hash o Proof of Work inválido.",
         "[Bloque #3] Enlace roto con Bloque #2."
       ],
-      "avalancha_tx_hash_bits_pct": 42.58,
-      "avalancha_merkle_root_bits_pct": 45.31,
-      "avalancha_hash_bloque_bits_pct": 51.56
+      "avalancha_tx_hash_bits_pct": 49.22,
+      "avalancha_merkle_root_bits_pct": 50.39,
+      "avalancha_hash_bloque_bits_pct": 44.53
     }
   },
   "experimento_3": {
@@ -91,29 +91,29 @@
         "dificultad": 1,
         "muestras": 5,
         "intentos_esperados_teoricos": 16,
-        "intentos_promedio": 11,
-        "tiempo_promedio_ms": 0.1
+        "intentos_promedio": 29.6,
+        "tiempo_promedio_ms": 0.14
       },
       {
         "dificultad": 2,
         "muestras": 5,
         "intentos_esperados_teoricos": 256,
-        "intentos_promedio": 314.2,
-        "tiempo_promedio_ms": 9.26
+        "intentos_promedio": 249.2,
+        "tiempo_promedio_ms": 1.19
       },
       {
         "dificultad": 3,
         "muestras": 5,
         "intentos_esperados_teoricos": 4096,
-        "intentos_promedio": 3045.4,
-        "tiempo_promedio_ms": 55.28
+        "intentos_promedio": 3260.2,
+        "tiempo_promedio_ms": 15.85
       },
       {
         "dificultad": 4,
         "muestras": 3,
         "intentos_esperados_teoricos": 65536,
-        "intentos_promedio": 122151.33,
-        "tiempo_promedio_ms": 2038.51
+        "intentos_promedio": 21095,
+        "tiempo_promedio_ms": 103.66
       }
     ],
     "merkle_spv_escalabilidad": [
@@ -124,8 +124,8 @@
         "tamano_prueba_bytes": 32,
         "tamano_bloque_completo_hashes_bytes": 64,
         "ahorro_ancho_banda_pct": 50.0,
-        "tiempo_construccion_ms": 0.0158,
-        "tiempo_verificacion_spv_ms": 0.0081,
+        "tiempo_construccion_ms": 0.0114,
+        "tiempo_verificacion_spv_ms": 0.0036,
         "valida": true
       },
       {
@@ -135,8 +135,8 @@
         "tamano_prueba_bytes": 64,
         "tamano_bloque_completo_hashes_bytes": 128,
         "ahorro_ancho_banda_pct": 50.0,
-        "tiempo_construccion_ms": 0.0126,
-        "tiempo_verificacion_spv_ms": 0.0059,
+        "tiempo_construccion_ms": 0.0062,
+        "tiempo_verificacion_spv_ms": 0.003,
         "valida": true
       },
       {
@@ -146,8 +146,8 @@
         "tamano_prueba_bytes": 96,
         "tamano_bloque_completo_hashes_bytes": 256,
         "ahorro_ancho_banda_pct": 62.5,
-        "tiempo_construccion_ms": 0.0209,
-        "tiempo_verificacion_spv_ms": 0.0093,
+        "tiempo_construccion_ms": 0.0094,
+        "tiempo_verificacion_spv_ms": 0.0057,
         "valida": true
       },
       {
@@ -157,8 +157,8 @@
         "tamano_prueba_bytes": 128,
         "tamano_bloque_completo_hashes_bytes": 512,
         "ahorro_ancho_banda_pct": 75.0,
-        "tiempo_construccion_ms": 0.0419,
-        "tiempo_verificacion_spv_ms": 0.0112,
+        "tiempo_construccion_ms": 0.0318,
+        "tiempo_verificacion_spv_ms": 0.0044,
         "valida": true
       },
       {
@@ -168,8 +168,8 @@
         "tamano_prueba_bytes": 160,
         "tamano_bloque_completo_hashes_bytes": 1024,
         "ahorro_ancho_banda_pct": 84.38,
-        "tiempo_construccion_ms": 0.0738,
-        "tiempo_verificacion_spv_ms": 0.0101,
+        "tiempo_construccion_ms": 0.0373,
+        "tiempo_verificacion_spv_ms": 0.0052,
         "valida": true
       },
       {
@@ -179,8 +179,8 @@
         "tamano_prueba_bytes": 192,
         "tamano_bloque_completo_hashes_bytes": 2048,
         "ahorro_ancho_banda_pct": 90.62,
-        "tiempo_construccion_ms": 0.1551,
-        "tiempo_verificacion_spv_ms": 0.0123,
+        "tiempo_construccion_ms": 0.0684,
+        "tiempo_verificacion_spv_ms": 0.0057,
         "valida": true
       },
       {
@@ -190,8 +190,8 @@
         "tamano_prueba_bytes": 224,
         "tamano_bloque_completo_hashes_bytes": 4096,
         "ahorro_ancho_banda_pct": 94.53,
-        "tiempo_construccion_ms": 0.3673,
-        "tiempo_verificacion_spv_ms": 0.016,
+        "tiempo_construccion_ms": 0.1391,
+        "tiempo_verificacion_spv_ms": 0.0068,
         "valida": true
       },
       {
@@ -201,8 +201,8 @@
         "tamano_prueba_bytes": 256,
         "tamano_bloque_completo_hashes_bytes": 8192,
         "ahorro_ancho_banda_pct": 96.88,
-        "tiempo_construccion_ms": 2.8304,
-        "tiempo_verificacion_spv_ms": 0.0225,
+        "tiempo_construccion_ms": 0.2426,
+        "tiempo_verificacion_spv_ms": 0.0076,
         "valida": true
       }
     ]

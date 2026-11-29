@@ -83,9 +83,9 @@
 ### Diapositiva 5 — Resultados Empíricos (2 min)
 - **Qué mostrar:** **Figura 1** (comparativa de modos), **Tabla 3** (robo vs. alteración directa) y **Figura 2** (PoW y Merkle SPV) del informe.
 - **Qué decir en palabras simples (solo 3 números clave):**
-  1. **Ataque vs. RFC 6979 (50 ensayos / 100 firmas por modo):** En modo vulnerable (`k_fijo`), el **100%** de las llaves se recuperó en **2,14 ms** promedio (vs. fuerza bruta $O(2^{128})$). Con **RFC 6979**, el compromiso bajó a **0%**, con 100% de compatibilidad OpenSSL y un sobrecosto de solo **+0,14 ms (+0,95%)** sobre la misma aritmética Python.
-  2. **Contraste de integridad (CP-03 vs. CP-05):** Si un atacante intenta modificar un monto directamente en un bloque ya minado (`10 → 11 CC`), el efecto avalancha de SHA-256 cambia **42,6%–51,6%** de los bits y la auditoría arroja **4 errores inmediatos** (firma, Merkle, PoW y enlace). Con la llave robada por `k` repetido, la cadena arroja **0 errores**.
-  3. **Escalabilidad (CP-07):** Proof of Work crece exponencialmente como $16^d$ (`d=3`: 55,3 ms; `d=4`: 2.038,5 ms) y las pruebas Merkle SPV crecen en $\lceil \log_2 n \rceil$ hashes, ahorrando **96,88%** de datos en bloques de 256 transacciones.
+  1. **Ataque vs. RFC 6979 (50 ensayos / 100 firmas por modo):** En modo vulnerable (`k_fijo`), el **100%** de las llaves se recuperó en **0,84 ms** promedio (menos de 1 milisegundo, frente a $O(2^{128})$ por fuerza bruta). Con **RFC 6979**, el compromiso bajó a **0%**, con 100% de compatibilidad OpenSSL y un sobrecosto prácticamente nulo de **+0,01 ms (+0,14%)** sobre la misma aritmética Python.
+  2. **Contraste de integridad (CP-03 vs. CP-05):** Si un atacante intenta modificar un monto directamente en un bloque ya minado (`10 → 11 CC`), el efecto avalancha de SHA-256 cambia **44,5%–50,4%** de los bits y la auditoría arroja **4 errores inmediatos** (firma, Merkle, PoW y enlace). Con la llave robada por `k` repetido, la cadena arroja **0 errores**.
+  3. **Escalabilidad (CP-07):** Proof of Work crece exponencialmente como $16^d$ (`d=3`: 15,85 ms; `d=4`: 103,66 ms) y las pruebas Merkle SPV crecen en $\lceil \log_2 n \rceil$ hashes, ahorrando **96,88%** de datos en bloques de 256 transacciones.
 
 ### Diapositiva 6 — Conclusiones (1 min)
 - **Qué mostrar:** 3 viñetas cortas confirmando la hipótesis.
@@ -108,8 +108,8 @@
 ### Preguntas frecuentes de la profesora (respuestas directas)
 1. **¿Si RFC 6979 es determinista, qué pasa si Alice firma exactamente el mismo mensaje dos veces?**
    - Sale exactamente la misma firma `(r, s)` con `z₁ = z₂`, lo cual es seguro porque ambas ecuaciones son idénticas (al restar da cero y no se puede despejar `k` ni `d`). Además, en blockchain cada transacción incluye `timestamp` distinto.
-2. **¿Por qué `csprng` (1,66 ms) salió más rápido que `rfc6979` (14,39 ms) en la Tabla 2?**
-   - Porque `cryptography`/OpenSSL ejecuta la curva en código C optimizado, mientras que `k_fijo` y `rfc6979` corren en Python puro para fines educativos. Comparando ambos sobre Python puro (`14,25` vs. `14,39 ms`), el sobrecosto real de RFC 6979 es menor al 1% (`+0,14 ms`).
+2. **¿Por qué `csprng` (0,44 ms) salió más rápido que `rfc6979` (6,69 ms) en la Tabla 2?**
+   - Porque `cryptography`/OpenSSL ejecuta la curva en código C optimizado, mientras que `k_fijo` y `rfc6979` corren en Python puro para fines educativos. Comparando ambos sobre Python puro (`6,68` vs. `6,69 ms`), el sobrecosto real de RFC 6979 es prácticamente cero (`+0,01 ms`, ~0,14%).
 3. **¿Qué pasa si la firma usa normalización low-S (BIP 62)?**
    - En `wallet.py` el criptoanálisis prueba ambos signos (`s₁ - s₂` y `s₁ + s₂ mod n`) y valida cuál deriva exactamente la llave pública de Alice.
 4. **¿RFC 6979 protege contra computadores cuánticos?**

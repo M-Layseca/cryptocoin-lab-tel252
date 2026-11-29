@@ -230,16 +230,16 @@ La Tabla~\ref{tab:casos} resume la matriz de siete casos de prueba ejecutados ta
     \toprule
     \textbf{Modo de Nonce} & \textbf{Validez} & \textbf{Colisión $r$} & \textbf{$K_{\text{priv}}$ Recup.} & \textbf{Firma (ms)} & \textbf{DE (ms)} & \textbf{Ataque (ms)} \\
     \midrule
-    Vulnerable (\texttt{k\_fijo}) & 100,0\% & 100,0\% (50/50) & 100,0\% (50/50) & 14,25 & 2,50 & 2,14 (mín. 1,09) \\
-    Parcheado (\texttt{rfc6979})  & 100,0\% &   0,0\% (0/50)  &   0,0\% (0/50)  & 14,39 & 2,71 & Inviable \\
-    Estándar (\texttt{csprng})    & 100,0\% &   0,0\% (0/50)  &   0,0\% (0/50)  &  1,66 & 1,20 & Inviable \\
+    Vulnerable (\texttt{k\_fijo}) & 100,0\% & 100,0\% (50/50) & 100,0\% (50/50) & 6,68 & 0,68 & 0,84 (mín. 0,77) \\
+    Parcheado (\texttt{rfc6979})  & 100,0\% &   0,0\% (0/50)  &   0,0\% (0/50)  & 6,69 & 0,53 & Inviable \\
+    Estándar (\texttt{csprng})    & 100,0\% &   0,0\% (0/50)  &   0,0\% (0/50)  & 0,44 & 0,11 & Inviable \\
     \bottomrule
   \end{tabular}
   \caption{Comparativa empírica de modos de nonce en ECDSA-SECP256K1 ($N = 50$ ensayos, 100 firmas/modo).}
   \label{tab:modos}
 \end{table}
 
-La Tabla~\ref{tab:modos} evidencia que las firmas de los tres modos superaron en un 100\% la verificación estándar de OpenSSL, probando que una firma vulnerable es sintácticamente válida. En \texttt{k\_fijo}, la reutilización de $k$ produjo 100\% de colisiones en $r$ (50/50) y permitió recuperar $K_{\text{priv}}$ exacta en \textbf{2,14~ms} promedio (mínimo 1,09~ms). Por el contrario, \texttt{rfc6979} registró \textbf{0\%} de colisiones y \textbf{0\%} de compromiso (además de 100 valores únicos de $r$ en 100 transacciones consecutivas y determinismo exacto ante mensajes repetidos).
+La Tabla~\ref{tab:modos} evidencia que las firmas de los tres modos superaron en un 100\% la verificación estándar de OpenSSL, probando que una firma vulnerable es sintácticamente válida. En \texttt{k\_fijo}, la reutilización de $k$ produjo 100\% de colisiones en $r$ (50/50) y permitió recuperar $K_{\text{priv}}$ exacta en \textbf{0,84~ms} promedio (mínimo 0,77~ms). Por el contrario, \texttt{rfc6979} registró \textbf{0\%} de colisiones y \textbf{0\%} de compromiso (además de 100 valores únicos de $r$ en 100 transacciones consecutivas y determinismo exacto ante mensajes repetidos).
 
 \begin{figure}[H]
   \centering
@@ -248,7 +248,7 @@ La Tabla~\ref{tab:modos} evidencia que las firmas de los tres modos superaron en
   \label{fig:modos}
 \end{figure}
 
-La Figura~\ref{fig:modos} ilustra el contraste visual de ambos resultados: en el panel~(A) el compromiso cae abruptamente de 100\% a 0\% al pasar de \texttt{k\_fijo} a \texttt{rfc6979}, mientras que en el panel~(B) el costo adicional de HMAC-SHA256 sobre la misma aritmética Python resulta prácticamente imperceptible (+0,14~ms, equivalente a +0,95\%).
+La Figura~\ref{fig:modos} ilustra el contraste visual de ambos resultados: en el panel~(A) el compromiso cae abruptamente de 100\% a 0\% al pasar de \texttt{k\_fijo} a \texttt{rfc6979}, mientras que en el panel~(B) el costo adicional de HMAC-SHA256 sobre la misma aritmética Python resulta prácticamente despreciable (+0,01~ms, equivalente a +0,14\%).
 
 \begin{table}[H]
   \centering
@@ -258,14 +258,14 @@ La Figura~\ref{fig:modos} ilustra el contraste visual de ambos resultados: en el
     \textbf{Escenario} & \textbf{Válida} & \textbf{Errores} & \textbf{SPV} & \textbf{Evidencia Empírica} \\
     \midrule
     Robo con $K_{\text{priv}}$ recuperada & \textbf{SÍ} & 0 & Válida & Saldos: Alice 0~CC, Bob 25~CC, Eve 75~CC. Bloque \#4 íntegro. \\
-    Alteración directa ($10 \to 11$~CC)   & \textbf{NO} & 4 & Inválida & Avalancha SHA-256: 42,6\% (\texttt{tx\_hash}), 45,3\% (\texttt{merkle\_root}), 51,6\% (\texttt{hash\_bloque}). \\
+    Alteración directa ($10 \to 11$~CC)   & \textbf{NO} & 4 & Inválida & Avalancha SHA-256: 49,2\% (\texttt{tx\_hash}), 50,4\% (\texttt{merkle\_root}), 44,5\% (\texttt{hash\_bloque}). \\
     \bottomrule
   \end{tabularx}
   \caption{Contraste de integridad (CP-03 vs. CP-05): robo con llave recuperada frente a alteración directa.}
   \label{tab:contraste}
 \end{table}
 
-La Tabla~\ref{tab:contraste} compara el robo mediante $K_{\text{priv}}$ recuperada frente a la manipulación directa de una transacción minada. Mientras el robo mantiene la cadena 100\% válida (0 errores y prueba SPV positiva), alterar un solo dato en el Bloque \#2 desencadena el efecto avalancha de SHA-256 (42,6\%--51,6\% de bits modificados) y provoca cuatro errores simultáneos: firma inválida, \texttt{merkle\_root} alterado, PoW inválido y enlace roto con el Bloque \#3.
+La Tabla~\ref{tab:contraste} compara el robo mediante $K_{\text{priv}}$ recuperada frente a la manipulación directa de una transacción minada. Mientras el robo mantiene la cadena 100\% válida (0 errores y prueba SPV positiva), alterar un solo dato en el Bloque \#2 desencadena el efecto avalancha de SHA-256 (44,5\%--50,4\% de bits modificados) y provoca cuatro errores simultáneos: firma inválida, \texttt{merkle\_root} alterado, PoW inválido y enlace roto con el Bloque \#3.
 
 \begin{table}[H]
   \centering
@@ -274,10 +274,10 @@ La Tabla~\ref{tab:contraste} compara el robo mediante $K_{\text{priv}}$ recupera
     \toprule
     \textbf{Dif. $d$} & \textbf{Teórico $16^d$} & \textbf{Intentos} & \textbf{Tiempo (ms)} & \textbf{Merkle $n$} & \textbf{Pasos SPV} & \textbf{Tamaño (B)} & \textbf{Ahorro} \\
     \midrule
-    1 &     16 &      11,0 &     0,10 &   8 & 3 &  96 & 62,50\% \\
-    2 &    256 &     314,2 &     9,26 &  32 & 5 & 160 & 84,38\% \\
-    3 &  4.096 &   3.045,4 &    55,28 & 128 & 7 & 224 & 94,53\% \\
-    4 & 65.536 & 122.151,3 & 2.038,51 & 256 & 8 & 256 & 96,88\% \\
+    1 &     16 &     29,6 &   0,14 &   8 & 3 &  96 & 62,50\% \\
+    2 &    256 &    249,2 &   1,19 &  32 & 5 & 160 & 84,38\% \\
+    3 &  4.096 &  3.260,2 &  15,85 & 128 & 7 & 224 & 94,53\% \\
+    4 & 65.536 & 21.095,0 & 103,66 & 256 & 8 & 256 & 96,88\% \\
     \bottomrule
   \end{tabular}
   \caption{Escalabilidad empírica de Proof of Work ($d \in \{1, 2, 3, 4\}$) y pruebas Merkle SPV (CP-07).}
@@ -302,7 +302,7 @@ La Tabla~\ref{tab:contraste} compara el robo mediante $K_{\text{priv}}$ recupera
   \caption{Comportamiento asintótico observado en Proof of Work y verificación ligera Merkle SPV.}
 \end{figure}
 
-La Tabla~\ref{tab:escalabilidad} junto con las Figuras~\ref{fig:pow} y~\ref{fig:merkle} verifican las primitivas de consenso e integridad: el esfuerzo empírico de PoW sigue de cerca la curva exponencial teórica $16^d$ (55,28~ms en $d=3$ y 2.038,51~ms en $d=4$), mientras que las pruebas Merkle SPV crecen exactamente en $\lceil \log_2 n \rceil$ hashes (256~B frente a 8.192~B para $n=256$, ahorrando \textbf{96,88\%} de tráfico).
+La Tabla~\ref{tab:escalabilidad} junto con las Figuras~\ref{fig:pow} y~\ref{fig:merkle} verifican las primitivas de consenso e integridad: el esfuerzo empírico de PoW sigue la tendencia exponencial $16^d$ (15,85~ms en $d=3$ y 103,66~ms en $d=4$, con variabilidad natural por ser un proceso geométrico aleatorio), mientras que las pruebas Merkle SPV crecen exactamente en $\lceil \log_2 n \rceil$ hashes (256~B frente a 8.192~B para $n=256$, ahorrando \textbf{96,88\%} de tráfico).
 
 % ==============================================================================
 % ANÁLISIS CRÍTICO, PRUEBA DE CONCEPTO (CAPTURAS) Y CONCLUSIONES
@@ -340,7 +340,7 @@ La Figura~\ref{fig:poc_comp} contrasta ambos modos en la interfaz web: en la Fig
 La Figura~\ref{fig:poc_robo} demuestra la consecuencia final de CP-03: tras firmar la transferencia de 75~CC con la llave privada recuperada, Alice queda en 0~CC y Eve recibe los 75~CC, mientras el panel inferior confirma \textbf{``Cadena 100\% Íntegra (5 bloques)''}, validando que el robo no corrompe el libro contable.
 
 \subsection{Análisis Crítico}
-Los hallazgos muestran una brecha crítica entre seguridad teórica e implementación: aunque ECDLP sobre SECP256K1 exige $O(2^{128})$ operaciones, reutilizar un único nonce reduce la extracción de $K_{\text{priv}}$ a $\approx 2$~ms. Además, a diferencia del \textit{tampering} directo ---bloqueado de inmediato por SHA-256, Merkle y PoW---, el robo vía nonce repetido es invisible para la red porque la transacción maliciosa porta una firma legítima. Frente a ello, RFC~6979 ofrece una solución estructural al eliminar la dependencia del RNG externo con menos de 1\% de sobrecosto en Python puro (y microsegundos en bibliotecas C nativas como \texttt{libsecp256k1}, análogo al 1,66~ms de \texttt{csprng}/OpenSSL). Como limitación, RFC~6979 no mitiga ataques físicos de canal lateral ni el algoritmo cuántico de Shor sobre SECP256K1, donde se requerirían esquemas post-cuánticos (p.~ej., ML-DSA).
+Los hallazgos muestran una brecha crítica entre seguridad teórica e implementación: aunque ECDLP sobre SECP256K1 exige $O(2^{128})$ operaciones, reutilizar un único nonce reduce la extracción de $K_{\text{priv}}$ a menos de 1~ms (0,84~ms promedio). Además, a diferencia del \textit{tampering} directo ---bloqueado de inmediato por SHA-256, Merkle y PoW---, el robo vía nonce repetido es invisible para la red porque la transacción maliciosa porta una firma legítima. Frente a ello, RFC~6979 ofrece una solución estructural al eliminar la dependencia del RNG externo con menos de 0,2\% de sobrecosto en Python puro (y microsegundos en bibliotecas C nativas como \texttt{libsecp256k1}, análogo al 0,44~ms de \texttt{csprng}/OpenSSL). Si bien las latencias e intentos PoW varían entre ejecuciones por carga del procesador y aleatoriedad geométrica, las invariantes de seguridad (100\% compromiso en \texttt{k\_fijo} frente a 0\% en \texttt{rfc6979}) se mantienen constantes. Como limitación, RFC~6979 no mitiga ataques físicos de canal lateral ni el algoritmo cuántico de Shor sobre SECP256K1, donde se requerirían esquemas post-cuánticos (p.~ej., ML-DSA).
 
 \section{Conclusiones}
 
