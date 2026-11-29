@@ -24,7 +24,7 @@ El prototipo sigue un flujo limpio y lineal en tres fases (**Vulnerable → Atac
 - `static/index.html`: Interfaz web interactiva (HTML/CSS/JS) para demostrar el flujo **Vulnerable → Atacar → Parchear**.
 - `experimentos.py`: Suite de evaluación empírica reproducible (genera `resultados/resultados_experimentos.json` y gráficos en 300 DPI).
 - `tests/test_proyecto.py`: Pruebas unitarias y de integración (RFC 6979, ataque ECDSA, Merkle SPV, blockchain y API).
-- `informe/`: Manuscrito técnico grupal en formato PDF (máx. 7 páginas, Arial 12, interlineado 1,15, APA 7) y código fuente HTML generador.
+- `informe_latex/main.pdf`: Manuscrito técnico grupal en formato PDF (máx. 7 páginas, Arial 12, interlineado 1,15, APA 7) y código fuente HTML generador.
 - `docs/Guion_Video_y_Presentacion.md`: Guion cronometrado para el video demostrativo (5 min) y la presentación oral (máx. 15 min).
 
 ## Instalación y Ejecución
