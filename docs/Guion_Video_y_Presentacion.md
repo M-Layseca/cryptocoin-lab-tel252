@@ -25,7 +25,7 @@
 | Bloque | Qué cubre | Tiempo aprox. | Responsable |
 | :--- | :--- | :---: | :--- |
 | **Parte 1A** | Diapositiva 1 (Portada) + Diapositiva 2 (Problema e Hipótesis) | ~2 min | Integrante 1 |
-| **Parte 1B** | **Diapositiva 3 (Fundamento Matemático) + Diapositiva 4 (Arquitectura del Prototipo)** | ~2–2,5 min | **Martín** |
+| **Parte 1B** | **Diapositiva 3 (Fundamento Matemático) + Diapositiva 4 (Arquitectura del Prototipo)** | ~2–2,5 min | Integrante 2 |
 | **Parte 2** | **Video Demostrativo publicado** (flujo Vulnerable → Atacar → Parchear) | **5:00 min** | Integrante 3 |
 | **Parte 3** | Diapositiva 5 (Resultados Empíricos) + Diapositiva 6 (Conclusiones) | ~2–2,5 min | Integrante 4 |
 | **Cierre** | Respuesta a preguntas de la profesora / audiencia | ~3–4 min | Todo el equipo |
