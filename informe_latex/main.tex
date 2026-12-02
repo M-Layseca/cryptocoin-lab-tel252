@@ -40,6 +40,7 @@
 \usepackage{multicol}
 \usepackage[round,semicolon]{natbib}
 \usepackage[hidelinks]{hyperref}
+\urlstyle{same}
 
 % --- Estilo limpio y compacto ---
 \definecolor{usmblue}{HTML}{0284C7}
@@ -80,6 +81,7 @@
 % ==============================================================================
 \newcommand{\NombreEquipo}{CryptoCoin Lab}
 \newcommand{\Integrantes}{Martín Layseca, Joaquín Torres, Diego Villanueva, Bianca León}
+\newcommand{\EnlaceRepo}{https://github.com/M-Layseca/cryptocoin-lab-tel252}
 \newcommand{\EnlaceVideo}{\textcolor{todo}{https://www.youtube.com/watch?v=S2XxtdnQC7w}}
 \newcommand{\GrupoParEvaluado}{\textcolor{todo}{}}
 \newcommand{\GrupoParEvaluador}{\textcolor{todo}{}}
@@ -109,11 +111,12 @@
   \begin{flushleft}
     \fbox{%
       \parbox{0.97\textwidth}{%
-        \vspace{4pt}
+        \raggedright\vspace{4pt}
         \textbf{Nombre del Equipo:} \NombreEquipo \\[3pt]
         \textbf{Integrantes:} \Integrantes \\[3pt]
         \textbf{Temática:} Blockchains y Seguridad de Firmas Digitales \\[3pt]
         \textbf{Docente:} Berioska Contreras Vargas \\[3pt]
+        \textbf{Repositorio:} \textcolor{todo}{\url{\EnlaceRepo}} \\[3pt]
         \textbf{Video Demostrativo (PoC 5 min):} \EnlaceVideo
         \vspace{4pt}
       }%
@@ -130,7 +133,7 @@
       \end{multicols}
       \vspace{-2pt}
       {\color{usmblue}\rule{\textwidth}{0.6pt}}\vspace{4pt}
-      \textbf{Índice de Tablas:} Tabla~\ref{tab:casos} (Casos de prueba), Tabla~\ref{tab:modos} (Modos de nonce ECDSA), Tabla~\ref{tab:contraste} (Robo vs. \textit{tampering}), Tabla~\ref{tab:escalabilidad} (PoW y Merkle SPV), Tabla~A1 (Retroalimentación entre pares).\\[2pt]
+      \textbf{Índice de Tablas:} Tabla~\ref{tab:casos} (Casos de prueba), Tabla~\ref{tab:agentes} (Roles multiagente), Tabla~\ref{tab:modos} (Modos de nonce ECDSA), Tabla~\ref{tab:contraste} (Robo vs. \textit{tampering}), Tabla~\ref{tab:escalabilidad} (PoW y Merkle SPV), Tabla~\ref{tab:escala} (Proyección a gran escala), Tabla~A1 (Retroalimentación entre pares).\\[2pt]
       \textbf{Índice de Figuras:} Figura~\ref{fig:modos} (Modos ECDSA), Figura~\ref{fig:pow}--\ref{fig:merkle} (PoW y Merkle SPV), Figura~\ref{fig:poc_comp} (Capturas CP-02 y CP-04), Figura~\ref{fig:poc_robo} (Captura CP-03).
     }
   \end{flushleft}
@@ -161,6 +164,7 @@ Sin embargo, la seguridad práctica de ECDSA depende críticamente de que cada f
   \item Implementar una blockchain educativa original en Python con ECDSA (SECP256K1), SHA-256, Árboles de Merkle con pruebas SPV y consenso Proof of Work (PoW).
   \item Demostrar el flujo \textit{Vulnerable $\rightarrow$ Atacar $\rightarrow$ Parchear} y contrastar el robo por reutilización de $k$ frente a la alteración directa de bloques.
   \item Implementar RFC~6979 (HMAC-SHA256) y cuantificar empíricamente tasas de colisión, compromiso, validez criptográfica y costo computacional.
+  \item Ejecutar el ataque final de forma automatizada mediante un sistema \textbf{multiagente} y proyectar teóricamente su alcance a escala de una blockchain completa.
 \end{itemize}
 
 \section{Marco Teórico}
@@ -188,12 +192,13 @@ Como advierten \citet{ferguson2010cryptography}, reutilizar el nonce efímero en
 % ==============================================================================
 \section{Metodología Experimental}
 
-El experimento se desarrolló sobre una arquitectura modular propia en Python~3.11: \texttt{wallet.py} (aritmética SECP256K1, RFC~6979 y criptoanálisis), \texttt{merkle\_tree.py} (Árbol de Merkle y SPV), \texttt{blockchain.py} (PoW, saldos y auditoría), \texttt{app.py} (API FastAPI + interfaz web) y \texttt{experimentos.py}. Se ejecutó en cuatro fases:
+El experimento se desarrolló sobre una arquitectura modular propia en Python~3.11: \texttt{wallet.py} (aritmética SECP256K1, RFC~6979 y criptoanálisis), \texttt{merkle\_tree.py} (Árbol de Merkle y SPV), \texttt{blockchain.py} (PoW, saldos y auditoría), \texttt{app.py} (API FastAPI + interfaz web) y \texttt{experimentos.py}, disponibles en el repositorio público del proyecto (\url{\EnlaceRepo}). Se ejecutó en cinco fases:
 \begin{enumerate}
   \item \textbf{Entorno blockchain:} Firmas ECDSA en DER verificadas externamente contra OpenSSL (\texttt{cryptography}), derivación de direcciones SHA-256, control de doble gasto, Árboles de Merkle y PoW.
   \item \textbf{Escenario vulnerable y ataque:} Tres actores ---Alice (100~CC, $k$ fijo), Bob (comercio) y Eve (atacante pasiva)---. Alice envía dos pagos legítimos (10 y 15~CC); Eve detecta $r_1 = r_2$, resuelve~\eqref{eq:ataque} y drena los 75~CC restantes.
   \item \textbf{Mitigación RFC~6979 y benchmark:} $N = 50$ ensayos pareados (100 firmas/modo) comparando \texttt{k\_fijo}, \texttt{rfc6979} y \texttt{csprng} (OpenSSL), más 100 transacciones consecutivas sin colisión.
   \item \textbf{Contraste de integridad y escalabilidad:} Alteración directa (\textit{tampering}) de un bloque minado para medir avalancha SHA-256, más medición de PoW ($d \in \{1, 2, 3, 4\}$) y Merkle SPV ($n \in [2, 256]$).
+  \item \textbf{Ataque multiagente (CP-08):} El ataque completo (detección, criptoanálisis, firma del robo y auditoría) se repite de forma autónoma con cuatro agentes coordinados (Tabla~\ref{tab:agentes}).
 \end{enumerate}
 
 \begin{table}[H]
@@ -210,13 +215,34 @@ El experimento se desarrolló sobre una arquitectura modular propia en Python~3.
     CP-05 & Contraste \textit{tampering} & Alterar monto en Bloque \#2 ($10 \to 11$~CC) & Avalancha SHA-256 ($\approx 50\%$) y rechazo de auditoría & OK \\
     CP-06 & Control de doble gasto & Alice intenta enviar 80~CC teniendo 75~CC & Transacción rechazada antes de entrar a mempool & OK \\
     CP-07 & Merkle SPV y PoW & $n \in [2, 256]$ txs (SPV) y PoW $d \in \{1, 2, 3, 4\}$ & SPV $O(\log_2 n)$ válida; PoW escala como $16^d$ & OK \\
+    CP-08 & Ataque multiagente & 4 agentes ejecutan la cadena observar $\to$ resolver $\to$ firmar $\to$ auditar sobre \texttt{k\_fijo} & Robo completado sin intervención humana; en \texttt{rfc6979} los agentes no hallan colisión & OK \\
     \bottomrule
   \end{tabularx}
   \caption{Diseño y estado de verificación de los casos de prueba en CryptoCoin Lab.}
   \label{tab:casos}
 \end{table}
 
-La Tabla~\ref{tab:casos} resume la matriz de siete casos de prueba ejecutados tanto en la interfaz web como en la suite automatizada (\texttt{tests/test\_proyecto.py}). Cada caso aísla un requisito verificable de la hipótesis ---desde el control negativo con una sola ecuación (CP-01) hasta la mitigación determinista (CP-04) y el contraste de integridad (CP-05)--- registrando indicadores objetivos de validez, colisión, latencia (ms), distancia de Hamming (\%) y ahorro de ancho de banda SPV (\%).
+La Tabla~\ref{tab:casos} resume los ocho casos de prueba, ejecutados en la interfaz web y en la suite automatizada (\texttt{tests/test\_proyecto.py}). Cada caso aísla un requisito de la hipótesis, desde el control con una sola firma (CP-01) hasta la mitigación (CP-04), el contraste de integridad (CP-05) y el ataque automatizado (CP-08).
+
+\subsection{Ataque Multiagente (CP-08)}
+El último ataque no se operó manualmente: se dividió en cuatro agentes especializados que se pasan mensajes y comparten un único objetivo (vaciar la cuenta de Alice usando solo datos públicos). Esto refleja cómo un adversario real automatizaría el escaneo de firmas y la explotación.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Agente} & \textbf{Entrada} & \textbf{Tarea y salida} \\
+    \midrule
+    A1 Observador & Bloques y transacciones públicas & Indexa cada firma por (dirección, $r$) y alerta cuando un $r$ se repite. \\
+    A2 Criptoanalista & Par $(z_1, s_1), (z_2, s_2)$ con igual $r$ & Resuelve~\eqref{eq:ataque} y entrega $k$ y $K_{\text{priv}}$; valida que la dirección derivada coincida. \\
+    A3 Ejecutor & $K_{\text{priv}}$ y saldo de Alice & Firma y transmite la transferencia de 75~CC hacia Eve. \\
+    A4 Auditor & Cadena completa tras el robo & Verifica firmas, \texttt{merkle\_root}, PoW y enlaces; confirma que el robo no deja errores. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Roles del sistema multiagente en el ataque final (CP-08).}
+  \label{tab:agentes}
+\end{table}
 
 % ==============================================================================
 % RESULTADOS EMPÍRICOS
@@ -243,7 +269,7 @@ La Tabla~\ref{tab:modos} evidencia que las firmas de los tres modos superaron en
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.84\textwidth]{figuras/fig1_comparativa_modos.png}
+  \includegraphics[width=0.62\textwidth]{figuras/fig1_comparativa_modos.png}
   \caption{(A) Tasa de colisión de $r$ y recuperación de $K_{\text{priv}}$ por modo; (B) tiempo promedio por firma ECDSA.}
   \label{fig:modos}
 \end{figure}
@@ -304,6 +330,8 @@ La Tabla~\ref{tab:contraste} compara el robo mediante $K_{\text{priv}}$ recupera
 
 La Tabla~\ref{tab:escalabilidad} junto con las Figuras~\ref{fig:pow} y~\ref{fig:merkle} verifican las primitivas de consenso e integridad: el esfuerzo empírico de PoW sigue la tendencia exponencial $16^d$ (15,85~ms en $d=3$ y 103,66~ms en $d=4$, con variabilidad natural por ser un proceso geométrico aleatorio), mientras que las pruebas Merkle SPV crecen exactamente en $\lceil \log_2 n \rceil$ hashes (256~B frente a 8.192~B para $n=256$, ahorrando \textbf{96,88\%} de tráfico).
 
+\textbf{Ataque multiagente (CP-08).} En modo \texttt{k\_fijo} los agentes completan la cadena A1~$\to$~A4 sin intervención humana, con el mismo resultado final que CP-03 (Alice 0~CC, Eve 75~CC, cadena íntegra); en modo \texttt{rfc6979}, A1 no detecta ningún $r$ repetido y el ataque no avanza.
+
 % ==============================================================================
 % ANÁLISIS CRÍTICO, PRUEBA DE CONCEPTO (CAPTURAS) Y CONCLUSIONES
 % ==============================================================================
@@ -332,7 +360,7 @@ La Figura~\ref{fig:poc_comp} contrasta ambos modos en la interfaz web: en la Fig
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.70\textwidth]{figuras/captura_cp03_robo_integro.png}
+  \includegraphics[width=0.52\textwidth]{figuras/captura_cp03_robo_integro.png}
   \caption{Evidencia visual de CP-03: saldos tras el robo (Alice 0~CC, Bob 25~CC, Eve 75~CC) y blockchain 100\% íntegra (5 bloques).}
   \label{fig:poc_robo}
 \end{figure}
@@ -342,9 +370,36 @@ La Figura~\ref{fig:poc_robo} demuestra la consecuencia final de CP-03: tras firm
 \subsection{Análisis Crítico}
 Los hallazgos muestran una brecha crítica entre seguridad teórica e implementación: aunque ECDLP sobre SECP256K1 exige $O(2^{128})$ operaciones, reutilizar un único nonce reduce la extracción de $K_{\text{priv}}$ a menos de 1~ms (0,84~ms promedio). Además, a diferencia del \textit{tampering} directo ---bloqueado de inmediato por SHA-256, Merkle y PoW---, el robo vía nonce repetido es invisible para la red porque la transacción maliciosa porta una firma legítima. Frente a ello, RFC~6979 ofrece una solución estructural al eliminar la dependencia del RNG externo con menos de 0,2\% de sobrecosto en Python puro (y microsegundos en bibliotecas C nativas como \texttt{libsecp256k1}, análogo al 0,44~ms de \texttt{csprng}/OpenSSL). Si bien las latencias e intentos PoW varían entre ejecuciones por carga del procesador y aleatoriedad geométrica, las invariantes de seguridad (100\% compromiso en \texttt{k\_fijo} frente a 0\% en \texttt{rfc6979}) se mantienen constantes. Como limitación, RFC~6979 no mitiga ataques físicos de canal lateral ni el algoritmo cuántico de Shor sobre SECP256K1, donde se requerirían esquemas post-cuánticos (p.~ej., ML-DSA).
 
+\section{Proyección Teórica a Gran Escala}
+
+Esta sección extrapola, sin ejecutarlo, el ataque a una blockchain pública completa usando el costo medido de resolver un par de firmas ($t_{\text{atk}} = 0{,}84$~ms). Con $n$ firmas observadas, $A$ agentes en paralelo y $c$ colisiones de $r$ encontradas, el tiempo total es:
+\begin{equation}
+  T \approx \frac{n \cdot t_{\text{idx}} + c \cdot t_{\text{atk}}}{A}
+  \label{eq:escala}
+\end{equation}
+donde $t_{\text{idx}}$ es el costo de insertar y consultar una firma en una tabla hash indexada por (dirección, $r$). El ataque es lineal en $n$ ---no cuadrático--- porque el índice detecta repeticiones sin comparar todos los pares. Además, con nonces uniformes la probabilidad de una colisión accidental es $\approx n^2/2^{257}$, que para $n=10^{10}$ resulta $\approx 10^{-57}$; por lo tanto, \textbf{toda colisión observada indica una billetera defectuosa}, sin falsos positivos.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    \textbf{Firmas $n$} & \textbf{Memoria (40~B/firma)} & \textbf{$T$ con $A=1$} & \textbf{$T$ con $A=100$} & \textbf{Memoria/agente} \\
+    \midrule
+    $10^{6}$  & 40~MB  & 1~s      & 0,01~s & 0,4~MB \\
+    $10^{9}$  & 40~GB  & $\approx 17$~min & $\approx 10$~s  & 0,4~GB \\
+    $10^{10}$ & 400~GB & $\approx 2{,}8$~h & $\approx 100$~s & 4~GB \\
+    \bottomrule
+  \end{tabular}
+  \caption{Proyección teórica de la ecuación~\eqref{eq:escala} con $t_{\text{idx}} = 1$~\textmu s (supuesto) y $c = 1000$ colisiones (el término $c \cdot t_{\text{atk}} \approx 0{,}84$~s es despreciable).}
+  \label{tab:escala}
+\end{table}
+
+La Tabla~\ref{tab:escala} muestra que el cuello de botella no es la criptografía sino la lectura de la cadena y la memoria; repartir las firmas entre agentes por prefijo de $r$ reduce ambos a valores manejables. Es el mismo principio con que \citet{breitner2019biased} auditaron Bitcoin y Ethereum. Como limitaciones, $t_{\text{idx}}$ es un supuesto no medido, el modelo solo cubre reutilización exacta de $k$ (el sesgo parcial exige ataques con retículos) y la defensa sigue siendo RFC~6979 en cada billetera.
+
 \section{Conclusiones}
 
-Los siete casos de prueba, las métricas empíricas y la Prueba de Concepto validan completamente la hipótesis: reutilizar el nonce $k$ en ECDSA (SECP256K1) permite a un atacante pasivo recuperar la llave privada en milisegundos desde firmas públicas y sustraer todos los fondos sin comprometer la integridad de SHA-256, los Árboles de Merkle ni el Proof of Work. A su vez, derivar nonces deterministas con RFC~6979 (HMAC-SHA256) erradica el ataque (0\% de colisiones y 100\% de compatibilidad OpenSSL) con sobrecosto marginal, demostrando que la seguridad real en criptomonedas requiere implementaciones deterministas resistentes a fallas de entropía.
+Los ocho casos de prueba, las métricas empíricas y la Prueba de Concepto validan completamente la hipótesis: reutilizar el nonce $k$ en ECDSA (SECP256K1) permite a un atacante pasivo recuperar la llave privada en milisegundos desde firmas públicas y sustraer todos los fondos sin comprometer la integridad de SHA-256, los Árboles de Merkle ni el Proof of Work. A su vez, derivar nonces deterministas con RFC~6979 (HMAC-SHA256) erradica el ataque (0\% de colisiones y 100\% de compatibilidad OpenSSL) con sobrecosto marginal, demostrando que la seguridad real en criptomonedas requiere implementaciones deterministas resistentes a fallas de entropía. Finalmente, el ataque multiagente (CP-08) muestra que la explotación puede automatizarse de punta a punta, y la proyección teórica indica que escanear $10^{10}$ firmas toma del orden de minutos con agentes en paralelo, por lo que una sola billetera defectuosa es detectable por cualquier adversario.
 
 % ==============================================================================
 % REFERENCIAS APA 7 Y ANEXO DE RETROALIMENTACIÓN
@@ -381,8 +436,8 @@ Pornin, T. (2013). \textit{Deterministic usage of the Digital Signature Algorith
 \end{thebibliography}
 }
 
-\section*{Anexo: Retroalimentación entre Pares}
-\addcontentsline{toc}{section}{Anexo: Retroalimentación entre Pares}
+\section*{Anexo: Retroalimentación Recibida}
+\addcontentsline{toc}{section}{Anexo: Retroalimentación Recibida}
 
 \begin{table}[H]
   \centering
@@ -390,23 +445,20 @@ Pornin, T. (2013). \textit{Deterministic usage of the Digital Signature Algorith
   \footnotesize
   \begin{tabularx}{\textwidth}{@{}p{3.0cm} p{4.0cm} >{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Tipo} & \textbf{Grupos Participantes} & \textbf{Observaciones y Acciones de Mejora} \\
-    \midrule
-    \textbf{Retroalimentación Otorgada} &
-      \textbf{Otorgada por:} \NombreEquipo \newline
-      \textbf{Recibida por:} \GrupoParEvaluado &
-      \textcolor{todo}{} \\
+    \textbf{Tipo} & \textbf{Participantes} & \textbf{Observaciones y Acciones de Mejora} \\
     \midrule
     \textbf{Retroalimentación Recibida} &
-      \textbf{Otorgada por:} \GrupoParEvaluador \newline
+      \textbf{Otorgada por:} Docente Berioska Contreras Vargas \newline
       \textbf{Recibida por:} \NombreEquipo &
-      \textcolor{todo}{} \\
+      \textbf{Observaciones:} (1) agregar al informe el último ataque, realizado mediante un sistema multiagente; (2) dejar la información expuesta con mayor claridad; (3) llevar el ataque a gran escala de forma teórica. \newline
+      \textbf{Acciones de mejora:} (1) se incorporó el ataque multiagente como caso CP-08 (Sección~3.1, Tablas~\ref{tab:casos} y~\ref{tab:agentes}); (2) se ordenó la información en tablas y secciones separadas; (3) se añadió la Sección~6, con la proyección teórica a gran escala (Ecuación~\eqref{eq:escala} y Tabla~\ref{tab:escala}). \\
     \bottomrule
   \end{tabularx}
-  \caption{Registro de retroalimentación otorgada y recibida entre grupos de pares (Requerimiento 10).}
+  \caption{Retroalimentación recibida y acciones de mejora (Requerimiento 10).}
   \label{tab:feedback}
+  
 \end{table}
 
-En cumplimiento del Requerimiento~10 de TEL252, la Tabla~\ref{tab:feedback} documenta la retroalimentación entregada y recibida durante la revisión entre pares, indicando explícitamente el grupo emisor y el grupo receptor.
+En cumplimiento del Requerimiento~10 de TEL252, la Tabla~\ref{tab:feedback} documenta la retroalimentación recibida, indicando el emisor y el receptor, y las mejoras realizadas a partir de ella.
 
 \end{document}
